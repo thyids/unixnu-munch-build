@@ -1,0 +1,12 @@
+[submodule "drivers/ShengHidInput"]
+	path = drivers/ShengHidInput
+	url = https://github.com/FFT-infra/ShengHidInput.git
+[submodule "drivers/ArmCpu"]
+	path = drivers/ArmCpu
+	url = https://github.com/FFT-infra/ArmCpu.git
+[submodule "drivers/Adreno650"]
+	path = drivers/Adreno650
+	url = https://github.com/FFT-infra/Adreno650.git
+[submodule "drivers/AdrenoMetal"]
+	path = drivers/AdrenoMetal
+	url = https://github.com/FFT-infra/AdrenoMetal.git

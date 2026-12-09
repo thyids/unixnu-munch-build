@@ -1,0 +1,28 @@
+[[source]]
+name = "sm8250"
+kind = "soc"
+local = "../UniXNU-sm8250-common"
+
+# The UFS driver fork that carries the alioth SM8250 stream configuration.
+[[source]]
+name = "ShengUfs"
+kind = "driver"
+local = "drivers/ShengUfs"
+
+# This board's display path is the upstream GopFramebuffer component at the base catalog
+# revision. Its local checkout is clean against UniXNU/GopFramebuffer main; a board feed
+# entry here previously named a commit that did not exist, so it is not repeated.
+
+# This device's QcomXnuUsbDebug branch. The component is selected and built by the catalog;
+# the OS profile patch series names it as well, so its source must resolve. The pin below is
+# the device branch.
+[[source]]
+name = "QcomXnuUsbDebug"
+kind = "driver"
+git = "https://github.com/FFT-infra/QcomXnuUsbDebug"
+commit = "18bcc385bc0c97ff38343a83040f19711392867b"
+
+# The A650 GPU driver and the ArmCpu device branch are submodules of this repository:
+# drivers/Adreno650 follows UniXNU/Adreno740, and drivers/ArmCpu follows UniXNU/ArmCpu.
+# The base repository's own submodules stay at the upstream revisions, and the resolver
+# takes the device repository's directories first.

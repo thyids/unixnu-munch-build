@@ -1,0 +1,43 @@
+# Firmware inputs this board consumes, and where each one comes from.
+#
+# Format: path|sha256, one per line, as the device repository specification records them.
+# Prefix a path with - when the file is optional.
+#
+# This board currently consumes no Android proprietary firmware. Everything the image needs is
+# built from source or taken from the target IPSW:
+#
+#   * UEFI firmware            built from uefi-alioth (edk2 + Mu), no vendor blob
+#   * device tree              compiled from dts/alioth.dts against the SoC DTSI
+#   * XNU kernel and kexts     built from the pinned UniXNU sources and kernelcache
+#   * root and System volumes  044-76040-038.dmg and 044-76034-038.dmg, hashed in board.toml
+#                              under [ipsw.sha256] and unpacked by the IPSW step
+#   * Data seed                produced by `unixnu build userdata` from the same IPSW
+#   * touch controller         FocalTech FT5652 runs its own firmware; the board driver reads
+#                              frames over SPI and uploads nothing. Verified on the device: the
+#                              part answers identity reads (0x5652) and reports frames without
+#                              any download step, so there is no blob to record here.
+#
+# One input is consumed but not listed here: the Adreno 650 firmware. package/GpuFirmwareA650.c
+# compiles four images into the kernel as const arrays, taken from the copies already in this
+# workspace (ARCHIVE/UniXNU/out/alioth/ios-sweet-0081/diag-markers-v41/src/bsd/dev/redwood_fw_a650.c),
+# whose array lengths match the recorded vendor sizes: gmu 41548, sqe 31632, zap.mdt 6860,
+# zap.b02 1676. GpuProbe.cpp weak-imports the three symbols it needs.
+#
+# They are not listed as path|sha256 lines because they are not files the build reads at run
+# time: they are source. Recording them as an external blob would describe a download step that
+# does not exist. If the images are ever moved out of source into a proprietary directory, this
+# file gains four lines and board.toml gains their digests in the same change.
+#
+# Earlier versions of this file said no image of this board loads them. That was true before the
+# GPU path was enabled and is not true now.
+
+# ---- QCA6390 Wi-Fi --------------------------------------------------------------------------
+# The PCI endpoint behind qcom,pcie@1c00000 (17cb:1101) boots with the mainline ath11k firmware
+# set, read by the driver through /private/var/ngpu/firmware/qca6390 after the addon is installed.
+# The files are the generic QCA6390 hw2.0 images from linux-firmware; the board-specific BDF the
+# phone ships in its vendor partition is a later substitution, not a prerequisite for MHI start.
+# Source: https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git
+@fetch https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/
+ath11k/QCA6390/hw2.0/amss.bin|8ab2a06422e3989012df423bb6a156fde2c3feb4cd5db4c5d3588f674dc872ff
+ath11k/QCA6390/hw2.0/m3.bin|1921d25edb52f90a7a0acc7275861e14399f904d579aae9f7ab1c4d28533fad6
+ath11k/QCA6390/hw2.0/board-2.bin|4aa9f0fe15e9e2b6f9bb13b7187ed8ce035d9d46fb65fac5d5eba2c4e7edc091
